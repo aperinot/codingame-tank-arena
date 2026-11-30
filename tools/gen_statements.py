@@ -199,7 +199,8 @@ expert=f'''<div class="statement-expert-rules-content">
         <li>New shells are created at the end of the barrel (rounded).[[L3+]] If the barrel crosses an obstacle, the shell explodes against it.[[/L3+]] A new shell that spawns inside [[L-3]]the enemy tank[[/L-3]][[L4+]]another alive tank[[/L4+]] hits it immediately.</li>
         <li>Shell damage is applied[[L3+]], then tanks outside the safe zone lose {C(3)} health[[/L3+]]. Health is clamped to {C(0)}. Cooldowns decrease.</li>
       </ol>
-      Rotation steps are rounded to the nearest integer number of degrees.
+      Rotation steps are rounded to the nearest integer number of degrees.<br><br>
+      The source code of the referee is available on <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (the rules are in <code>Game.java</code>).
     </div>''',
 proto_title='Game Protocol',
 init_title='Initialization Input',
@@ -379,7 +380,8 @@ expert=f'''<div class="statement-expert-rules-content">
         <li>Les nouveaux obus apparaissent au bout du canon (arrondi).[[L3+]] Si le canon traverse un obstacle, l'obus explose contre celui-ci.[[/L3+]] Un obus qui apparaît dans [[L-3]]le tank ennemi[[/L-3]][[L4+]]un autre tank en vie[[/L4+]] le touche immédiatement.</li>
         <li>Les dégâts des obus sont appliqués[[L3+]], puis les tanks hors de la zone sûre perdent {C(3)} points de vie[[/L3+]]. Les points de vie ne descendent pas sous {C(0)}. Les cooldowns diminuent.</li>
       </ol>
-      Les pas de rotation sont arrondis au degré entier le plus proche.
+      Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>
+      Le code source du referee est disponible sur <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (les règles sont dans <code>Game.java</code>).
     </div>''',
 proto_title='Protocole de jeu',
 init_title="Entrées d'initialisation",
