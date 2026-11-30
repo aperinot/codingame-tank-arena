@@ -1,0 +1,17 @@
+/bin/
+/target/
+/.project
+/.classpath
+/.settings/
+/.idea/
+*.iml
+cp.txt
+__pycache__/
+
+# compiled C++ bots
+/gold/gold
+/gold/gold_*
+/gold/simtest
+/gold/lite
+/gold/medium
+/gold/medium2

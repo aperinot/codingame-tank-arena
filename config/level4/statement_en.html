@@ -1,0 +1,226 @@
+<div id="statement_back" class="statement_back" style="display:none"></div>
+<div class="statement-body">
+  
+  <div class="statement-section statement-goal">
+    <h1>
+      <span class="icon icon-goal">&nbsp;</span>
+      <span>The Goal</span>
+    </h1>
+    <div class="statement-goal-content">Destroy the enemy tanks before they destroy yours.</div>
+  </div>
+  <div class="statement-section statement-rules">
+    <h1>
+      <span class="icon icon-rules">&nbsp;</span>
+      <span>Rules</span>
+    </h1>
+    <div class="statement-rules-content">
+      The game is played by <const>2</const> players in a rectangular arena of <const>1600</const> × <const>900</const> units.
+      (<const>0</const>, <const>0</const>) is the top-left corner.
+      
+      <div>Each player controls <const>2</const> tanks.</div>
+      <br>
+
+      <strong>Angles</strong> are in degrees: <const>0</const> points east (right), <const>90</const> points south (down). Positive rotations are clockwise.<br>
+      <div style="text-align: center; margin: 8px 0 14px 0;"><img src="https://cdn-games.codingame.com/community/1169499-1795848339122/2f8d3bc1bbead67f82e273e642f53fed464378a48bb1011caad1a585b7bbce27.png" alt="Coordinates and angles" style="width: 100%; max-width: 640px; border-radius: 6px;" /></div>
+
+      <strong>Tanks</strong>
+      <ul>
+        <li>A tank is a circle of radius <const>30</const> with <const>100</const> health points. Health never goes below <const>0</const>: a tank is <b>destroyed</b> as soon as its health reaches <const>0</const>. Its wreck stays on the map but no longer blocks anything.</li>
+        <li>Its <b>body</b> and its <b>turret</b> rotate independently.</li>
+        <li><action>MOVE</action> <var>x</var> <var>y</var>: the body turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives forward at up to <const>20</const> units per turn. The more the body is misaligned with the target, the slower it goes (speed is multiplied by the cosine of the remaining angle, and is <const>0</const> beyond 90°).</li>
+        <li><action>BACK</action> <var>x</var> <var>y</var>: reverse gear. The <b>rear</b> of the tank turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives backwards at up to <const>12</const> units per turn (same cosine rule).</li>
+        <li><action>AIM</action> <var>x</var> <var>y</var>: the turret turns towards (<var>x</var>, <var>y</var>) by at most <const>15</const>° per turn.</li>
+        <li>Tanks cannot leave the arena nor enter obstacles: a tank drives until it touches what blocks it, then slides along it. Two tanks that would overlap stop when they touch (see Expert Rules).</li>
+      </ul>
+
+      <strong>Shooting</strong>
+      <ul>
+        <li><action>FIRE</action> shoots a shell in the direction of the turret (after its rotation this turn), from the end of the barrel (<const>40</const> units from the center of the tank).</li>
+        <li>A tank can only fire when its <var>cooldown</var> is <const>0</const>. Firing sets it to <const>3</const>. It then decreases by <const>1</const> at the end of each following turn, so a tank fires at most once every <const>4</const> turns.</li>
+        <li>Shells travel in a straight line at <const>100</const> units per turn. A shell that touches a tank deals <const>10</const> damage and disappears. Shells that leave the arena disappear.</li>
+      </ul>
+      
+      <div>
+      <ul>
+        <li><b>Friendly fire:</b> shells also hit your own tanks. Only the tank that fired a shell can never be hit by it.</li>
+      </ul>
+      </div>
+      
+      
+      <div>
+      <strong>Radar</strong>
+      <ul>
+        <li>Your radar is attached to your turret. It covers a cone of <const>60</const>° in total (<const>30</const>° on each side of the direction of the turret) and, around the tank, a disc of radius <const>300</const>.</li>
+        <li>You only see an alive enemy tank if its center is inside the radar of one of your tanks, and only if the segment between the centers of the two tanks does not cross an obstacle.</li>
+        <li>Enemy shells follow the same rule: you only see them inside your radar. Your own shells, the repair kits and destroyed tanks are always visible.</li>
+      </ul>
+      <div style="text-align: center; margin: 8px 0 14px 0;"><img src="https://cdn-games.codingame.com/community/1169499-1795848339122/79e189508c850289c66e5024473624d93d903ee3cb592b697012bdc1bac8a0c4.png" alt="Radar: 60 degree cone on the turret and 300 unit disc, blocked by obstacles" style="width: 100%; max-width: 640px; border-radius: 6px;" /></div>
+      </div>
+      
+      
+      <div>
+      <strong>Obstacles</strong>
+      <ul>
+        <li>The arena contains rectangular obstacles, given at the start of the game. The layout is random but symmetric: it is the same for both players, rotated by 180° around the center of the arena.</li>
+        <li>Shells explode against obstacles. Obstacles also block the radar's line of sight.</li>
+        <li>There is always a free space of at least <const>80</const> units between two obstacles, and between an obstacle and the edge of the arena.</li>
+        <li>No obstacle is ever closer than <const>160</const> units to the center of the arena: the final safe zone is always free.</li>
+      </ul>
+      </div>
+      <div>
+      <strong>Safe zone</strong>
+      <ul>
+        <li>The safe zone is a circle centered on (<const>800</const>, <const>450</const>). Its radius is <const>920</const> (the whole arena) until turn <const>120</const>, then shrinks linearly to <const>120</const> at turn <const>180</const>, and stays at <const>120</const> until the end: radius = round(<const>920</const> − <const>800</const> × (turn − <const>120</const>) / <const>60</const>).</li>
+        <li>At the end of each turn, every tank whose center is farther than the radius from the center of the arena loses <const>3</const> health points.</li>
+      </ul>
+      </div>
+      
+      
+      <div>
+      <strong>Repair kits</strong>
+      <ul>
+        <li>Pairs of repair kits (symmetric positions) appear on turns <const>30</const>, <const>70</const> and <const>110</const>. Each kit is announced <const>5</const> turns before it can be collected.</li>
+        <li>A tank whose center comes within <const>50</const> units of a collectable kit repairs <const>30</const> health points (up to <const>100</const>) and the kit disappears. If several tanks reach the same kit on the same turn, they are all repaired.</li>
+      </ul>
+      </div>
+      
+
+      <strong>Actions</strong><br>
+      Each turn, output <b>one line per tank you started with</b>, in increasing <var>entityId</var> order (lines for destroyed tanks must still be printed: they are ignored).
+      Each line contains one or several commands separated by <const>;</const>, for example <action>MOVE 800 450;AIM 1200 300;FIRE</action>.
+      <ul>
+        <li><action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var> and <action>FIRE</action>: as described above.</li>
+        <li>Expert commands, for exact control:
+          <ul>
+            <li><action>DRIVE</action> <var>angle</var> <var>speed</var>: turns the body by <var>angle</var> degrees (clamped to [<const>-10</const>, <const>10</const>]), then drives at <var>speed</var> (clamped to [<const>-12</const>, <const>20</const>], negative = backwards). There is no cosine rule: <action>MOVE</action> and <action>BACK</action> slow down while turning so as not to drive away from their target, whereas <action>DRIVE</action> always drives at the requested speed.</li>
+            <li><action>TURN</action> <var>angle</var>: turns the turret by <var>angle</var> degrees (clamped to [<const>-15</const>, <const>15</const>]).</li>
+            <li>Positive angles turn clockwise.</li>
+          </ul>
+        </li>
+        <li><action>MSG</action> <var>text</var>: displays a short message above your tank.</li>
+        <li><action>WAIT</action>: does nothing.</li>
+      </ul>
+      Within one line:
+      <ul>
+        <li>if there are several movement orders (<action>MOVE</action>, <action>BACK</action>, <action>DRIVE</action>), several turret orders (<action>AIM</action>, <action>TURN</action>) or several <action>MSG</action>, the last one is used;</li>
+        <li>extra <action>FIRE</action> commands are ignored: a tank fires at most one shell per turn;</li>
+        <li><action>WAIT</action> is ignored when the line contains other commands.</li>
+      </ul>
+
+      <strong>End of the game</strong>
+      <ul>
+        <li>The game ends when a player has no tank left, or after <const>200</const> turns.</li>
+      </ul>
+    </div>
+      <div class="statement-victory-conditions">
+        <div class="icon victory"></div>
+        <div class="blk">
+          <div class="title">Victory Conditions</div>
+          <div class="text"><ul style="padding-top:0; padding-bottom:0;"><li>At the end of the game, you have more health points than your opponent, adding up all your tanks. The number of surviving tanks does not matter.</li></ul></div>
+        </div>
+      </div>
+      <div class="statement-lose-conditions">
+        <div class="icon lose"></div>
+        <div class="blk">
+          <div class="title">Defeat Conditions</div>
+          <div class="text"><ul style="padding-top:0; padding-bottom:0;"><li>At the end of the game, you have fewer health points than your opponent.</li><li>Your program does not provide a valid output in time for one of your tanks, or outputs an invalid command.</li></ul></div>
+        </div>
+      </div><br>Equal health at the end of the game is a draw.
+  </div>
+  <div class="statement-section statement-expertrules">
+    <h1>
+      <span class="icon icon-expertrules">&nbsp;</span>
+      <span>Expert Rules</span>
+    </h1>
+    <div class="statement-expert-rules-content">
+      Each turn is resolved in this order:
+      <ol>
+        <li>Turrets rotate.</li>
+        <li>Bodies rotate, then tanks move (backwards for <action>BACK</action> and negative <action>DRIVE</action> speeds), one unit at a time along their direction (positions rounded to the nearest integer). A tank stops at its last position that is inside [<const>30</const>, <const>1570</const>] × [<const>30</const>, <const>870</const>] and at least <const>30</const> units away from every obstacle. The rest of its movement is then used to slide: first its horizontal part, or if that does not move the tank at all, its vertical part (with the same unit-by-unit rule).</li>
+        <li>Two tanks closer than <const>60</const> are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with <action>WAIT</action>) stays where it is.</li>
+        <li>Tanks collect repair kits.</li>
+        <li>Existing shells move. A shell stops at the first thing its path crosses: the circle of an alive tank other than its shooter (hit), an obstacle or the edge of the arena. Shell positions are rounded.</li>
+        <li>New shells are created at the end of the barrel (rounded). If the barrel crosses an obstacle, the shell explodes against it. A new shell that spawns inside another alive tank hits it immediately.</li>
+        <li>Shell damage is applied, then tanks outside the safe zone lose <const>3</const> health. Health is clamped to <const>0</const>. Cooldowns decrease.</li>
+      </ol>
+      Rotation steps are rounded to the nearest integer number of degrees.
+    </div>
+  </div>
+  <div class="statement-section statement-protocol">
+    <h1>
+      <span class="icon icon-protocol">&nbsp;</span>
+      <span>Game Protocol</span>
+    </h1>
+    <div class="blk">
+      <div class="title">Initialization Input</div>
+      <div class="text"><span class="statement-lineno">Line 1:</span> 2 space-separated integers <var>arenaWidth</var> and <var>arenaHeight</var>: the size of the arena.<br>
+      <span class="statement-lineno">Line 2:</span> an integer <var>tanksPerPlayer</var>: the number of tanks each player starts with.<br>
+      <span class="statement-lineno">Line 3:</span> an integer <var>obstacleCount</var>: the number of obstacles.<br>
+      <span class="statement-lineno">Next <var>obstacleCount</var> lines:</span> 4 space-separated integers <var>obstacleX</var> <var>obstacleY</var> <var>obstacleWidth</var> <var>obstacleHeight</var>: an obstacle whose top-left corner is (<var>obstacleX</var>, <var>obstacleY</var>).</div>
+    </div>
+    <div class="blk">
+      <div class="title">Input for One Game Turn</div>
+      <div class="text"><span class="statement-lineno">First line:</span> an integer <var>entityCount</var>: the number of entities you can see.<br>
+      <span class="statement-lineno">Next <var>entityCount</var> lines:</span> an integer <var>entityId</var>, a string <var>entityType</var>, then 7 space-separated integers <var>owner</var> <var>x</var> <var>y</var> <var>angle</var> <var>turretAngle</var> <var>health</var> <var>cooldown</var>.
+      <ul>
+        <li><var>entityId</var>: unique id of the entity. A tank keeps the same id for the whole game. The safe zone has id <const>-1</const>.</li>
+        <li><var>entityType</var>: <const>TANK</const>, <const>SHELL</const>, <const>REPAIR</const> or <const>ZONE</const>.</li>
+        <li><var>owner</var>: <const>1</const> if it is yours, <const>0</const> if it is the enemy's, <const>-1</const> for repair kits and the safe zone.</li>
+        <li><var>x</var>, <var>y</var>: position of the center of the entity.</li>
+        <li><var>angle</var>: direction of the tank's body, or of the shell. <const>-1</const> otherwise.</li>
+        <li><var>turretAngle</var>: direction of the tank's turret. <const>-1</const> otherwise.</li>
+        <li><var>health</var>:
+          <ul>
+            <li>tank: remaining health (<const>0</const> if destroyed);</li>
+            <li>shell: <var>entityId</var> of the tank that fired it if it is yours, <const>-1</const> for enemy shells;</li>
+            <li>repair kit: amount repaired;</li>
+            <li>safe zone: current radius.</li>
+          </ul>
+        </li>
+        <li><var>cooldown</var>:
+          <ul>
+            <li>tank: number of turns before it can <action>FIRE</action> again (<const>0</const> = now);</li>
+            <li>shell: <const>-1</const>;</li>
+            <li>repair kit: number of turns before it can be collected (<const>0</const> = now);</li>
+            <li>safe zone: number of turns before it starts shrinking (<const>0</const> once it has started).</li>
+          </ul>
+        </li>
+      </ul>
+      Your tanks always come first, in increasing <var>entityId</var> order, destroyed ones included. Alive enemy tanks are only listed when they are inside your radar. Destroyed enemy tanks are always listed, with <var>health</var> = <const>0</const>.</div>
+    </div>
+    <div class="blk">
+      <div class="title">Output</div>
+      <div class="text"><var>tanksPerPlayer</var> lines, one per tank you started with (destroyed ones included), in increasing <var>entityId</var> order.
+      Each line contains one or several commands separated by <const>;</const>: <action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var>, <action>DRIVE</action> <var>angle</var> <var>speed</var>, <action>TURN</action> <var>angle</var>, <action>FIRE</action>, <action>MSG</action> <var>text</var> or <action>WAIT</action>.</div>
+    </div>
+    <div class="blk">
+      <div class="title">Constraints</div>
+      <div class="text"><var>tanksPerPlayer</var> = <const>2</const><br>
+      <const>4</const> ≤ <var>obstacleCount</var> ≤ <const>20</const><br>
+      <const>40</const> ≤ <var>obstacleWidth</var>, <var>obstacleHeight</var> ≤ <const>340</const><br>
+      Response time per turn ≤ <const>50</const> ms<br>
+      Response time for the first turn ≤ <const>1000</const> ms</div>
+    </div>
+  </div>
+  <div class="statement-section statement-story">
+    <h1>
+      <span class="icon icon-story">&nbsp;</span>
+      <span>Where to start?</span>
+    </h1>
+    <div class="statement-story-background">
+      
+      
+      
+      Two tanks see more than one: share what they see, focus your fire on the same target, and go for repair kits when you are hurt.
+    </div>
+  </div>
+  <div class="statement-section statement-story">
+    <h1>
+      <span class="icon icon-story">&nbsp;</span>
+      <span>Credits</span>
+    </h1>
+    <div class="statement-story-background">
+      This game is inspired by <a href="http://fightcodegame.com/" target="_blank" rel="noopener">FightCode</a>, a browser game created in 2012 in which players programmed tanks in JavaScript and watched them fight in an arena. Thanks to its creators for the original idea.
+    </div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+read arenaWidth:int arenaHeight:int
+read tanksPerPlayer:int
+read obstacleCount:int
+loop obstacleCount read obstacleX:int obstacleY:int obstacleWidth:int obstacleHeight:int
+gameloop
+read entityCount:int
+loop entityCount read entityId:int entityType:word(6) owner:int x:int y:int angle:int turretAngle:int health:int cooldown:int
+loop tanksPerPlayer write MOVE 800 450;AIM 800 450;FIRE
+
+INPUT
+arenaWidth: width of the arena
+arenaHeight: height of the arena
+tanksPerPlayer: number of tanks each player starts with
+obstacleCount: number of rectangular obstacles
+obstacleX: x of the top-left corner of the obstacle
+obstacleY: y of the top-left corner of the obstacle
+obstacleWidth: width of the obstacle
+obstacleHeight: height of the obstacle
+entityCount: number of visible entities
+entityType: TANK, SHELL, REPAIR or ZONE
+owner: 1 if the entity is yours, 0 if it is the enemy's, -1 for repair kits and the zone
+angle: direction of the tank's body or of the shell, in degrees (0 = east, 90 = south), -1 otherwise
+turretAngle: direction of the turret in degrees (-1 if not a tank)
+health: remaining health of a tank (0 if destroyed), id of the tank that fired your shell (-1 for enemy shells), amount repaired by a kit, radius of the zone
+cooldown: turns before the tank can fire again, before the kit can be collected, or before the zone shrinks (-1 for shells)
+
+OUTPUT
+One line per tank you started with: commands separated by ';' (MOVE x y | BACK x y | AIM x y | DRIVE angle speed | TURN angle | FIRE | MSG text | WAIT)

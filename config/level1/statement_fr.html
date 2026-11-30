@@ -1,0 +1,184 @@
+<div id="statement_back" class="statement_back" style="display:none"></div>
+<div class="statement-body">
+  
+  <div class="statement-section statement-goal">
+    <h1>
+      <span class="icon icon-goal">&nbsp;</span>
+      <span>Objectif</span>
+    </h1>
+    <div class="statement-goal-content">Détruisez le tank ennemi avant qu'il ne détruise le vôtre.</div>
+  </div>
+  <div class="statement-section statement-rules">
+    <h1>
+      <span class="icon icon-rules">&nbsp;</span>
+      <span>Règles</span>
+    </h1>
+    <div class="statement-rules-content">
+      La partie oppose <const>2</const> joueurs dans une arène rectangulaire de <const>1600</const> × <const>900</const> unités.
+      (<const>0</const>, <const>0</const>) est le coin en haut à gauche.
+      Chaque joueur contrôle <const>1</const> tank.
+      
+      <br>
+
+      Les <strong>angles</strong> sont en degrés : <const>0</const> pointe vers l'est (droite), <const>90</const> vers le sud (bas). Les rotations positives vont dans le sens horaire.<br>
+      <div style="text-align: center; margin: 8px 0 14px 0;"><img src="https://cdn-games.codingame.com/community/1169499-1795848339122/2f8d3bc1bbead67f82e273e642f53fed464378a48bb1011caad1a585b7bbce27.png" alt="Coordonnées et angles" style="width: 100%; max-width: 640px; border-radius: 6px;" /></div>
+
+      <strong>Tanks</strong>
+      <ul>
+        <li>Un tank est un cercle de rayon <const>30</const> avec <const>100</const> points de vie. Les points de vie ne descendent jamais sous <const>0</const> : un tank est <b>détruit</b> dès qu'ils atteignent <const>0</const>. Son épave reste sur la carte mais ne bloque plus rien.</li>
+        <li>Son <b>châssis</b> et sa <b>tourelle</b> tournent indépendamment.</li>
+        <li><action>MOVE</action> <var>x</var> <var>y</var> : le châssis tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank avance jusqu'à <const>20</const> unités par tour. Plus le châssis est mal orienté par rapport à la cible, plus il va lentement (la vitesse est multipliée par le cosinus de l'angle restant, et vaut <const>0</const> au-delà de 90°).</li>
+        <li><action>BACK</action> <var>x</var> <var>y</var> : marche arrière. L'<b>arrière</b> du tank tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank recule jusqu'à <const>12</const> unités par tour (même règle du cosinus).</li>
+        <li><action>AIM</action> <var>x</var> <var>y</var> : la tourelle tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>15</const>° par tour.</li>
+        <li>Les tanks ne peuvent pas sortir de l'arène : un tank avance jusqu'au contact, puis glisse le long de ce qui le bloque. Deux tanks qui se percuteraient s'arrêtent au contact (voir Règles avancées).</li>
+      </ul>
+
+      <strong>Tir</strong>
+      <ul>
+        <li><action>FIRE</action> tire un obus dans la direction de la tourelle (après sa rotation de ce tour), depuis le bout du canon (à <const>40</const> unités du centre du tank).</li>
+        <li>Un tank ne peut tirer que si son <var>cooldown</var> vaut <const>0</const>. Tirer le fixe à <const>3</const>. Il diminue ensuite de <const>1</const> à la fin de chaque tour suivant : un tank tire donc au plus une fois tous les <const>4</const> tours.</li>
+        <li>Les obus vont en ligne droite à <const>100</const> unités par tour. Un obus qui touche le tank ennemi inflige <const>10</const> dégâts et disparaît. Les obus qui sortent de l'arène disparaissent.</li>
+      </ul>
+      
+      
+      
+      
+
+      <strong>Actions</strong><br>
+      À chaque tour, affichez <b>une ligne par tank de départ</b>, dans l'ordre croissant des <var>entityId</var>.
+      Chaque ligne contient une ou plusieurs commandes séparées par <const>;</const>, par exemple <action>MOVE 800 450;AIM 1200 300;FIRE</action>.
+      <ul>
+        <li><action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var> et <action>FIRE</action> : comme décrit ci-dessus.</li>
+        <li>Commandes expertes, pour un contrôle exact :
+          <ul>
+            <li><action>DRIVE</action> <var>angle</var> <var>vitesse</var> : tourne le châssis de <var>angle</var> degrés (borné à [<const>-10</const>, <const>10</const>]), puis avance à <var>vitesse</var> (bornée à [<const>-12</const>, <const>20</const>], négatif = marche arrière). Sans règle du cosinus : <action>MOVE</action> et <action>BACK</action> ralentissent pendant qu'ils tournent pour ne pas vous éloigner de la cible, alors que <action>DRIVE</action> roule toujours à la vitesse demandée.</li>
+            <li><action>TURN</action> <var>angle</var> : tourne la tourelle de <var>angle</var> degrés (borné à [<const>-15</const>, <const>15</const>]).</li>
+            <li>Un angle positif tourne dans le sens horaire.</li>
+          </ul>
+        </li>
+        <li><action>MSG</action> <var>texte</var> : affiche un court message au-dessus de votre tank.</li>
+        <li><action>WAIT</action> : ne fait rien.</li>
+      </ul>
+      Dans une même ligne :
+      <ul>
+        <li>s'il y a plusieurs ordres de déplacement (<action>MOVE</action>, <action>BACK</action>, <action>DRIVE</action>), plusieurs ordres de tourelle (<action>AIM</action>, <action>TURN</action>) ou plusieurs <action>MSG</action>, c'est le dernier qui compte ;</li>
+        <li>les <action>FIRE</action> en trop sont ignorés : un tank tire au plus un obus par tour ;</li>
+        <li><action>WAIT</action> est ignoré si la ligne contient d'autres commandes.</li>
+      </ul>
+
+      <strong>Fin de partie</strong>
+      <ul>
+        <li>La partie s'arrête quand un joueur n'a plus de tank, ou après <const>200</const> tours.</li>
+      </ul>
+    </div>
+      <div class="statement-victory-conditions">
+        <div class="icon victory"></div>
+        <div class="blk">
+          <div class="title">Conditions de victoire</div>
+          <div class="text"><ul style="padding-top:0; padding-bottom:0;"><li>À la fin de la partie, vous avez plus de points de vie que votre adversaire, en additionnant tous vos tanks. Le nombre de tanks survivants ne compte pas.</li></ul></div>
+        </div>
+      </div>
+      <div class="statement-lose-conditions">
+        <div class="icon lose"></div>
+        <div class="blk">
+          <div class="title">Conditions de défaite</div>
+          <div class="text"><ul style="padding-top:0; padding-bottom:0;"><li>À la fin de la partie, vous avez moins de points de vie que votre adversaire.</li><li>Votre programme ne fournit pas à temps une sortie valide pour l'un de vos tanks, ou envoie une commande invalide.</li></ul></div>
+        </div>
+      </div><br>À égalité de points de vie en fin de partie, le match est nul.
+  </div>
+  <div class="statement-section statement-expertrules">
+    <h1>
+      <span class="icon icon-expertrules">&nbsp;</span>
+      <span>Règles avancées</span>
+    </h1>
+    <div class="statement-expert-rules-content">
+      Chaque tour est résolu dans cet ordre :
+      <ol>
+        <li>Les tourelles tournent.</li>
+        <li>Les châssis tournent, puis les tanks avancent (ou reculent pour <action>BACK</action> et une vitesse <action>DRIVE</action> négative), unité par unité dans leur direction (positions arrondies à l'entier le plus proche). Un tank s'arrête à sa dernière position située dans [<const>30</const>, <const>1570</const>] × [<const>30</const>, <const>870</const>]. Le reste de son déplacement sert à glisser : d'abord sa partie horizontale, ou si elle ne fait pas bouger le tank, sa partie verticale (même règle unité par unité).</li>
+        <li>Deux tanks à moins de <const>60</const> l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec <action>WAIT</action>) reste où il est.</li>
+        
+        <li>Les obus existants avancent. Un obus s'arrête sur le premier élément que sa trajectoire traverse : le cercle du tank ennemi (touché) ou le bord de l'arène. Les positions des obus sont arrondies.</li>
+        <li>Les nouveaux obus apparaissent au bout du canon (arrondi). Un obus qui apparaît dans le tank ennemi le touche immédiatement.</li>
+        <li>Les dégâts des obus sont appliqués. Les points de vie ne descendent pas sous <const>0</const>. Les cooldowns diminuent.</li>
+      </ol>
+      Les pas de rotation sont arrondis au degré entier le plus proche.
+    </div>
+  </div>
+  <div class="statement-section statement-protocol">
+    <h1>
+      <span class="icon icon-protocol">&nbsp;</span>
+      <span>Protocole de jeu</span>
+    </h1>
+    <div class="blk">
+      <div class="title">Entrées d'initialisation</div>
+      <div class="text"><span class="statement-lineno">Ligne 1 :</span> 2 entiers séparés par un espace <var>arenaWidth</var> et <var>arenaHeight</var> : la taille de l'arène.<br>
+      <span class="statement-lineno">Ligne 2 :</span> un entier <var>tanksPerPlayer</var> : le nombre de tanks de chaque joueur au départ.<br>
+      <span class="statement-lineno">Ligne 3 :</span> un entier <var>obstacleCount</var> : le nombre d'obstacles (toujours <const>0</const> dans cette ligue).<br>
+      <span class="statement-lineno">Les <var>obstacleCount</var> lignes suivantes :</span> 4 entiers séparés par des espaces <var>obstacleX</var> <var>obstacleY</var> <var>obstacleWidth</var> <var>obstacleHeight</var> : un obstacle dont le coin en haut à gauche est (<var>obstacleX</var>, <var>obstacleY</var>).</div>
+    </div>
+    <div class="blk">
+      <div class="title">Entrées pour un tour de jeu</div>
+      <div class="text"><span class="statement-lineno">Première ligne :</span> un entier <var>entityCount</var> : le nombre d'entités visibles.<br>
+      <span class="statement-lineno">Les <var>entityCount</var> lignes suivantes :</span> un entier <var>entityId</var>, une chaîne <var>entityType</var>, puis 7 entiers séparés par des espaces <var>owner</var> <var>x</var> <var>y</var> <var>angle</var> <var>turretAngle</var> <var>health</var> <var>cooldown</var>.
+      <ul>
+        <li><var>entityId</var> : identifiant unique de l'entité. Un tank garde le même identifiant toute la partie.</li>
+        <li><var>entityType</var> : <const>TANK</const>, <const>SHELL</const>.</li>
+        <li><var>owner</var> : <const>1</const> si l'entité vous appartient, <const>0</const> si elle appartient à l'ennemi.</li>
+        <li><var>x</var>, <var>y</var> : position du centre de l'entité.</li>
+        <li><var>angle</var> : direction du châssis du tank, ou de l'obus. <const>-1</const> sinon.</li>
+        <li><var>turretAngle</var> : direction de la tourelle du tank. <const>-1</const> sinon.</li>
+        <li><var>health</var> :
+          <ul>
+            <li>tank : points de vie restants (<const>0</const> s'il est détruit) ;</li>
+            <li>obus : <var>entityId</var> du tank qui l'a tiré si c'est le vôtre, <const>-1</const> pour un obus ennemi ;</li>
+            
+            
+          </ul>
+        </li>
+        <li><var>cooldown</var> :
+          <ul>
+            <li>tank : nombre de tours avant de pouvoir tirer (<action>FIRE</action>) à nouveau (<const>0</const> = maintenant) ;</li>
+            <li>obus : <const>-1</const> ;</li>
+            
+            
+          </ul>
+        </li>
+      </ul>
+      Vos tanks sont toujours donnés en premier, par <var>entityId</var> croissant, y compris les tanks détruits.</div>
+    </div>
+    <div class="blk">
+      <div class="title">Sortie</div>
+      <div class="text"><var>tanksPerPlayer</var> lignes, une par tank de départ, par <var>entityId</var> croissant.
+      Chaque ligne contient une ou plusieurs commandes séparées par <const>;</const> : <action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var>, <action>DRIVE</action> <var>angle</var> <var>vitesse</var>, <action>TURN</action> <var>angle</var>, <action>FIRE</action>, <action>MSG</action> <var>texte</var> ou <action>WAIT</action>.</div>
+    </div>
+    <div class="blk">
+      <div class="title">Contraintes</div>
+      <div class="text"><var>tanksPerPlayer</var> = <const>1</const><br>
+      <var>obstacleCount</var> = <const>0</const><br>
+      Temps de réponse par tour ≤ <const>50</const> ms<br>
+      Temps de réponse au premier tour ≤ <const>1000</const> ms</div>
+    </div>
+  </div>
+  <div class="statement-section statement-story">
+    <h1>
+      <span class="icon icon-story">&nbsp;</span>
+      <span>Par où commencer ?</span>
+    </h1>
+    <div class="statement-story-background">
+      Rester immobile est le meilleur moyen de perdre : bougez ! Ensuite, souvenez-vous que les obus mettent du temps à arriver : visez là où l'ennemi <i>sera</i>, pas là où il est.
+      
+      
+      
+    </div>
+  </div>
+  <div class="statement-section statement-story">
+    <h1>
+      <span class="icon icon-story">&nbsp;</span>
+      <span>Crédits</span>
+    </h1>
+    <div class="statement-story-background">
+      Ce jeu est inspiré de <a href="http://fightcodegame.com/" target="_blank" rel="noopener">FightCode</a>, un jeu de navigateur créé en 2012 dans lequel les joueurs programmaient des tanks en JavaScript et les regardaient s'affronter dans une arène. Merci à ses créateurs pour l'idée originale.
+    </div>
+  </div>
+</div>
