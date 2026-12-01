@@ -169,7 +169,7 @@ public class Game {
 
     public List<String> turnInput(int player) {
         List<String> entities = new ArrayList<>();
-        for (Tank t : tanksOf(player)) entities.add(tankLine(t, player));
+        for (Tank t : allTanksOf(player)) entities.add(tankLine(t, player)); // your tanks, destroyed ones included (health 0)
         for (Tank t : tanks) {
             // enemy tanks: alive ones inside the radar; destroyed ones are always listed (health 0)
             if (t.owner != player && (!t.isAlive() || canSee(player, t))) entities.add(tankLine(t, player));
@@ -253,12 +253,19 @@ public class Game {
 
     private static int parseInt(String s, String cmd) throws InvalidActionException {
         try {
-            long v = Long.parseLong(s);
+            long v;
+            try {
+                v = Long.parseLong(s);
+            } catch (NumberFormatException notAnInteger) {
+                double d = Double.parseDouble(s); // decimal values are accepted and rounded
+                if (Double.isNaN(d) || Double.isInfinite(d) || s.matches(".*[a-df-zA-DF-Z].*")) throw notAnInteger;
+                v = Math.round(Math.max(-1e9, Math.min(1e9, d)));
+            }
             if (v > 100000) v = 100000;
             if (v < -100000) v = -100000;
             return (int) v;
         } catch (NumberFormatException e) {
-            throw new InvalidActionException("invalid integer '" + s + "' in '" + cmd + "'");
+            throw new InvalidActionException("invalid number '" + s + "' in '" + cmd + "'");
         }
     }
 
@@ -322,6 +329,10 @@ public class Game {
         for (Tank t : tanks) {
             t.prevX = t.x;
             t.prevY = t.y;
+            t.firedThisTurn = false;
+            t.damageTakenThisTurn = 0;
+            t.zoneDamageThisTurn = 0;
+            t.blocked = false;
             if (t.isAlive()) alive.add(t);
         }
 
@@ -446,12 +457,14 @@ public class Game {
                 t.firedThisTurn = true;
                 bullets.add(b);
                 STAT_SHOTS[t.owner]++;
-                // the barrel goes through an obstacle: the shell explodes against it
+                // the barrel goes through an obstacle or out of the arena: the shell explodes against it
                 double obsT = 2;
                 for (Rect r : obstacles) {
                     double tt = r.segmentHit(t.x, t.y, bx, by);
                     if (tt >= 0 && tt < obsT) obsT = tt;
                 }
+                double wallT = wallExitT(t.x, t.y, bx, by);
+                if (wallT >= 0 && wallT < obsT) obsT = wallT;
                 if (obsT <= 1) {
                     stopBullet(b, 1, t.x + (bx - t.x) * obsT, t.y + (by - t.y) * obsT, false);
                     continue;

@@ -49,7 +49,10 @@ Bots are given as a command: `.py` / `.py3` files are run with `python3`, anythi
 
 Other tools (same classpath):
 
-- `Simulate <league> <botA> <botB> <games>`: many games, win rate, hit rate and friendly-fire hits.
+- `Simulate <league> <botA> <botB> <games>`: many games, win rate, hit rate and friendly-fire hits; it also reports
+  repeated end-of-tank messages, agent errors and input anomalies.
+- `bots/fuzz.py`: a bot that sends unusual but valid commands (lowercase, decimals, `;;`, extra `FIRE`,
+  long `MSG`) and checks its inputs; run it with `Simulate` to test the referee's robustness.
 - `Debug <league> <botA> <botB> <seed> <turns>`: prints the inputs and outputs of each turn.
 - `MapCheck`, `VisionCheck`, `CollisionCheck`, `CommandCheck`, `RadarCheck`: rule and geometry checks.
 - `SimDump` + `gold/simtest`: checks that the C++ copy of the engine matches the Java engine exactly

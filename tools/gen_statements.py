@@ -96,8 +96,8 @@ rules=f'''<div class="statement-rules-content">
       <ul>
         <li>A tank is a circle of radius {C(30)} with {C(100)} health points. Health never goes below {C(0)}: a tank is <b>destroyed</b> as soon as its health reaches {C(0)}. Its wreck stays on the map but no longer blocks anything.</li>
         <li>Its <b>body</b> and its <b>turret</b> rotate independently.</li>
-        <li>{A('MOVE')} {V('x')} {V('y')}: the body turns towards {xy(V('x'), V('y'))} by at most {C(10)}° per turn, then the tank drives forward at up to {C(20)} units per turn. The more the body is misaligned with the target, the slower it goes (speed is multiplied by the cosine of the remaining angle, and is {C(0)} beyond 90°).</li>
-        <li>{A('BACK')} {V('x')} {V('y')}: reverse gear. The <b>rear</b> of the tank turns towards {xy(V('x'), V('y'))} by at most {C(10)}° per turn, then the tank drives backwards at up to {C(12)} units per turn (same cosine rule).</li>
+        <li>{A('MOVE')} {V('x')} {V('y')}: the body turns towards {xy(V('x'), V('y'))} by at most {C(10)}° per turn, then the tank drives forward at up to {C(20)} units per turn, never past the target. The more the body is misaligned with the target, the slower it goes (speed is multiplied by the cosine of the remaining angle, and is {C(0)} beyond 90°).</li>
+        <li>{A('BACK')} {V('x')} {V('y')}: reverse gear. The <b>rear</b> of the tank turns towards {xy(V('x'), V('y'))} by at most {C(10)}° per turn, then the tank drives backwards at up to {C(12)} units per turn, never past the target (same cosine rule).</li>
         <li>{A('AIM')} {V('x')} {V('y')}: the turret turns towards {xy(V('x'), V('y'))} by at most {C(15)}° per turn.</li>
         <li>Tanks cannot leave the arena[[L3+]] nor enter obstacles[[/L3+]]: a tank drives until it touches what blocks it, then slides along it. Two tanks that would overlap stop when they touch (see Expert Rules).</li>
       </ul>
@@ -132,7 +132,7 @@ rules=f'''<div class="statement-rules-content">
       <ul>
         <li>The arena contains rectangular obstacles, given at the start of the game. The layout is random but symmetric: it is the same for both players, rotated by 180° around the center of the arena.</li>
         <li>Shells explode against obstacles. Obstacles also block the radar's line of sight.</li>
-        <li>There is always a free space of at least {C(80)} units between two obstacles, and between an obstacle and the edge of the arena.</li>
+        <li>Obstacles are crates, straight walls and L-shaped walls (an L is given as {C(2)} rectangles that touch). There is always a free space of at least {C(80)} units between two different pieces, and between an obstacle and the edge of the arena.</li>
         <li>No obstacle is ever closer than {C(160)} units to the center of the arena: the final safe zone is always free.</li>
       </ul>
       </div>
@@ -156,7 +156,7 @@ rules=f'''<div class="statement-rules-content">
 
       <strong>Actions</strong><br>
       Each turn, output <b>one line per tank you started with</b>, in increasing {V('entityId')} order[[L4+]] (lines for destroyed tanks must still be printed: they are ignored)[[/L4+]].
-      Each line contains one or several commands separated by {SEP}, for example {A('MOVE 800 450;AIM 1200 300;FIRE')}.
+      Each line contains one or several commands separated by {SEP}, for example {A('MOVE 800 450;AIM 1200 300;FIRE')}. Numbers may be given with decimals: they are rounded to the nearest integer.
       <ul>
         <li>{A('MOVE')} {V('x')} {V('y')}, {A('BACK')} {V('x')} {V('y')}, {A('AIM')} {V('x')} {V('y')} and {A('FIRE')}: as described above.</li>
         <li>Expert commands, for exact control:
@@ -166,7 +166,7 @@ rules=f'''<div class="statement-rules-content">
             <li>Positive angles turn clockwise.</li>
           </ul>
         </li>
-        <li>{A('MSG')} {V('text')}: displays a short message above your tank.</li>
+        <li>{A('MSG')} {V('text')}: displays a short message above your tank (at most {C(24)} characters, without {C(';')}).</li>
         <li>{A('WAIT')}: does nothing.</li>
       </ul>
       Within one line:
@@ -196,7 +196,7 @@ expert=f'''<div class="statement-expert-rules-content">
         <li>Two tanks closer than {C(60)} are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with {A('WAIT')}) stays where it is.</li>
         [[L4+]]<li>Tanks collect repair kits.</li>[[/L4+]]
         <li>Existing shells move. A shell stops at the first thing its path crosses: [[L-3]]the enemy tank's circle[[/L-3]][[L4+]]the circle of an alive tank other than its shooter[[/L4+]] (hit)[[L3+]], an obstacle[[/L3+]] or the edge of the arena. Shell positions are rounded.</li>
-        <li>New shells are created at the end of the barrel (rounded).[[L3+]] If the barrel crosses an obstacle, the shell explodes against it.[[/L3+]] A new shell that spawns inside [[L-3]]the enemy tank[[/L-3]][[L4+]]another alive tank[[/L4+]] hits it immediately.</li>
+        <li>New shells are created at the end of the barrel (rounded).[[L3+]] If the barrel crosses an obstacle, the shell explodes against it.[[/L3+]] If the end of the barrel is outside the arena, the shell explodes against the edge. A new shell that spawns inside [[L-3]]the enemy tank[[/L-3]][[L4+]]another alive tank[[/L4+]] hits it immediately.</li>
         <li>Shell damage is applied[[L3+]], then tanks outside the safe zone lose {C(3)} health[[/L3+]]. Health is clamped to {C(0)}. Cooldowns decrease.</li>
       </ol>
       Rotation steps are rounded to the nearest integer number of degrees.<br><br>
@@ -277,8 +277,8 @@ rules=f'''<div class="statement-rules-content">
       <ul>
         <li>Un tank est un cercle de rayon {C(30)} avec {C(100)} points de vie. Les points de vie ne descendent jamais sous {C(0)} : un tank est <b>détruit</b> dès qu'ils atteignent {C(0)}. Son épave reste sur la carte mais ne bloque plus rien.</li>
         <li>Son <b>châssis</b> et sa <b>tourelle</b> tournent indépendamment.</li>
-        <li>{A('MOVE')} {V('x')} {V('y')} : le châssis tourne vers {xy(V('x'), V('y'))} d'au plus {C(10)}° par tour, puis le tank avance jusqu'à {C(20)} unités par tour. Plus le châssis est mal orienté par rapport à la cible, plus il va lentement (la vitesse est multipliée par le cosinus de l'angle restant, et vaut {C(0)} au-delà de 90°).</li>
-        <li>{A('BACK')} {V('x')} {V('y')} : marche arrière. L'<b>arrière</b> du tank tourne vers {xy(V('x'), V('y'))} d'au plus {C(10)}° par tour, puis le tank recule jusqu'à {C(12)} unités par tour (même règle du cosinus).</li>
+        <li>{A('MOVE')} {V('x')} {V('y')} : le châssis tourne vers {xy(V('x'), V('y'))} d'au plus {C(10)}° par tour, puis le tank avance jusqu'à {C(20)} unités par tour, sans jamais dépasser la cible. Plus le châssis est mal orienté par rapport à la cible, plus il va lentement (la vitesse est multipliée par le cosinus de l'angle restant, et vaut {C(0)} au-delà de 90°).</li>
+        <li>{A('BACK')} {V('x')} {V('y')} : marche arrière. L'<b>arrière</b> du tank tourne vers {xy(V('x'), V('y'))} d'au plus {C(10)}° par tour, puis le tank recule jusqu'à {C(12)} unités par tour, sans jamais dépasser la cible (même règle du cosinus).</li>
         <li>{A('AIM')} {V('x')} {V('y')} : la tourelle tourne vers {xy(V('x'), V('y'))} d'au plus {C(15)}° par tour.</li>
         <li>Les tanks ne peuvent pas sortir de l'arène[[L3+]] ni entrer dans un obstacle[[/L3+]] : un tank avance jusqu'au contact, puis glisse le long de ce qui le bloque. Deux tanks qui se percuteraient s'arrêtent au contact (voir Règles avancées).</li>
       </ul>
@@ -313,7 +313,7 @@ rules=f'''<div class="statement-rules-content">
       <ul>
         <li>L'arène contient des obstacles rectangulaires, donnés en début de partie. Leur disposition est aléatoire mais symétrique : identique pour les deux joueurs, tournée de 180° autour du centre de l'arène.</li>
         <li>Les obus explosent contre les obstacles. Les obstacles bloquent aussi la vue du radar.</li>
-        <li>Il y a toujours un espace libre d'au moins {C(80)} unités entre deux obstacles, et entre un obstacle et le bord de l'arène.</li>
+        <li>Les obstacles sont des caisses, des murs droits et des murs en L (un L est donné sous forme de {C(2)} rectangles qui se touchent). Il y a toujours un espace libre d'au moins {C(80)} unités entre deux pièces différentes, et entre un obstacle et le bord de l'arène.</li>
         <li>Aucun obstacle n'est jamais à moins de {C(160)} unités du centre de l'arène : la zone sûre finale est toujours dégagée.</li>
       </ul>
       </div>
@@ -337,7 +337,7 @@ rules=f'''<div class="statement-rules-content">
 
       <strong>Actions</strong><br>
       À chaque tour, affichez <b>une ligne par tank de départ</b>, dans l'ordre croissant des {V('entityId')}[[L4+]] (les lignes des tanks détruits doivent quand même être affichées : elles sont ignorées)[[/L4+]].
-      Chaque ligne contient une ou plusieurs commandes séparées par {SEP}, par exemple {A('MOVE 800 450;AIM 1200 300;FIRE')}.
+      Chaque ligne contient une ou plusieurs commandes séparées par {SEP}, par exemple {A('MOVE 800 450;AIM 1200 300;FIRE')}. Les nombres peuvent avoir des décimales : ils sont arrondis à l'entier le plus proche.
       <ul>
         <li>{A('MOVE')} {V('x')} {V('y')}, {A('BACK')} {V('x')} {V('y')}, {A('AIM')} {V('x')} {V('y')} et {A('FIRE')} : comme décrit ci-dessus.</li>
         <li>Commandes expertes, pour un contrôle exact :
@@ -347,7 +347,7 @@ rules=f'''<div class="statement-rules-content">
             <li>Un angle positif tourne dans le sens horaire.</li>
           </ul>
         </li>
-        <li>{A('MSG')} {V('texte')} : affiche un court message au-dessus de votre tank.</li>
+        <li>{A('MSG')} {V('texte')} : affiche un court message au-dessus de votre tank ({C(24)} caractères au plus, sans {C(';')}).</li>
         <li>{A('WAIT')} : ne fait rien.</li>
       </ul>
       Dans une même ligne :
@@ -377,7 +377,7 @@ expert=f'''<div class="statement-expert-rules-content">
         <li>Deux tanks à moins de {C(60)} l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec {A('WAIT')}) reste où il est.</li>
         [[L4+]]<li>Les tanks ramassent les kits de réparation.</li>[[/L4+]]
         <li>Les obus existants avancent. Un obus s'arrête sur le premier élément que sa trajectoire traverse : [[L-3]]le cercle du tank ennemi[[/L-3]][[L4+]]le cercle d'un tank en vie autre que son tireur[[/L4+]] (touché)[[L3+]], un obstacle[[/L3+]] ou le bord de l'arène. Les positions des obus sont arrondies.</li>
-        <li>Les nouveaux obus apparaissent au bout du canon (arrondi).[[L3+]] Si le canon traverse un obstacle, l'obus explose contre celui-ci.[[/L3+]] Un obus qui apparaît dans [[L-3]]le tank ennemi[[/L-3]][[L4+]]un autre tank en vie[[/L4+]] le touche immédiatement.</li>
+        <li>Les nouveaux obus apparaissent au bout du canon (arrondi).[[L3+]] Si le canon traverse un obstacle, l'obus explose contre celui-ci.[[/L3+]] Si le bout du canon est hors de l'arène, l'obus explose contre le bord. Un obus qui apparaît dans [[L-3]]le tank ennemi[[/L-3]][[L4+]]un autre tank en vie[[/L4+]] le touche immédiatement.</li>
         <li>Les dégâts des obus sont appliqués[[L3+]], puis les tanks hors de la zone sûre perdent {C(3)} points de vie[[/L3+]]. Les points de vie ne descendent pas sous {C(0)}. Les cooldowns diminuent.</li>
       </ol>
       Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>

@@ -27,8 +27,8 @@
       <ul>
         <li>Un tank est un cercle de rayon <const>30</const> avec <const>100</const> points de vie. Les points de vie ne descendent jamais sous <const>0</const> : un tank est <b>détruit</b> dès qu'ils atteignent <const>0</const>. Son épave reste sur la carte mais ne bloque plus rien.</li>
         <li>Son <b>châssis</b> et sa <b>tourelle</b> tournent indépendamment.</li>
-        <li><action>MOVE</action> <var>x</var> <var>y</var> : le châssis tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank avance jusqu'à <const>20</const> unités par tour. Plus le châssis est mal orienté par rapport à la cible, plus il va lentement (la vitesse est multipliée par le cosinus de l'angle restant, et vaut <const>0</const> au-delà de 90°).</li>
-        <li><action>BACK</action> <var>x</var> <var>y</var> : marche arrière. L'<b>arrière</b> du tank tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank recule jusqu'à <const>12</const> unités par tour (même règle du cosinus).</li>
+        <li><action>MOVE</action> <var>x</var> <var>y</var> : le châssis tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank avance jusqu'à <const>20</const> unités par tour, sans jamais dépasser la cible. Plus le châssis est mal orienté par rapport à la cible, plus il va lentement (la vitesse est multipliée par le cosinus de l'angle restant, et vaut <const>0</const> au-delà de 90°).</li>
+        <li><action>BACK</action> <var>x</var> <var>y</var> : marche arrière. L'<b>arrière</b> du tank tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>10</const>° par tour, puis le tank recule jusqu'à <const>12</const> unités par tour, sans jamais dépasser la cible (même règle du cosinus).</li>
         <li><action>AIM</action> <var>x</var> <var>y</var> : la tourelle tourne vers (<var>x</var>, <var>y</var>) d'au plus <const>15</const>° par tour.</li>
         <li>Les tanks ne peuvent pas sortir de l'arène ni entrer dans un obstacle : un tank avance jusqu'au contact, puis glisse le long de ce qui le bloque. Deux tanks qui se percuteraient s'arrêtent au contact (voir Règles avancées).</li>
       </ul>
@@ -63,7 +63,7 @@
       <ul>
         <li>L'arène contient des obstacles rectangulaires, donnés en début de partie. Leur disposition est aléatoire mais symétrique : identique pour les deux joueurs, tournée de 180° autour du centre de l'arène.</li>
         <li>Les obus explosent contre les obstacles. Les obstacles bloquent aussi la vue du radar.</li>
-        <li>Il y a toujours un espace libre d'au moins <const>80</const> unités entre deux obstacles, et entre un obstacle et le bord de l'arène.</li>
+        <li>Les obstacles sont des caisses, des murs droits et des murs en L (un L est donné sous forme de <const>2</const> rectangles qui se touchent). Il y a toujours un espace libre d'au moins <const>80</const> unités entre deux pièces différentes, et entre un obstacle et le bord de l'arène.</li>
         <li>Aucun obstacle n'est jamais à moins de <const>160</const> unités du centre de l'arène : la zone sûre finale est toujours dégagée.</li>
       </ul>
       </div>
@@ -87,7 +87,7 @@
 
       <strong>Actions</strong><br>
       À chaque tour, affichez <b>une ligne par tank de départ</b>, dans l'ordre croissant des <var>entityId</var> (les lignes des tanks détruits doivent quand même être affichées : elles sont ignorées).
-      Chaque ligne contient une ou plusieurs commandes séparées par <const>;</const>, par exemple <action>MOVE 800 450;AIM 1200 300;FIRE</action>.
+      Chaque ligne contient une ou plusieurs commandes séparées par <const>;</const>, par exemple <action>MOVE 800 450;AIM 1200 300;FIRE</action>. Les nombres peuvent avoir des décimales : ils sont arrondis à l'entier le plus proche.
       <ul>
         <li><action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var> et <action>FIRE</action> : comme décrit ci-dessus.</li>
         <li>Commandes expertes, pour un contrôle exact :
@@ -97,7 +97,7 @@
             <li>Un angle positif tourne dans le sens horaire.</li>
           </ul>
         </li>
-        <li><action>MSG</action> <var>texte</var> : affiche un court message au-dessus de votre tank.</li>
+        <li><action>MSG</action> <var>texte</var> : affiche un court message au-dessus de votre tank (<const>24</const> caractères au plus, sans <const>;</const>).</li>
         <li><action>WAIT</action> : ne fait rien.</li>
       </ul>
       Dans une même ligne :
@@ -140,7 +140,7 @@
         <li>Deux tanks à moins de <const>60</const> l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec <action>WAIT</action>) reste où il est.</li>
         <li>Les tanks ramassent les kits de réparation.</li>
         <li>Les obus existants avancent. Un obus s'arrête sur le premier élément que sa trajectoire traverse : le cercle d'un tank en vie autre que son tireur (touché), un obstacle ou le bord de l'arène. Les positions des obus sont arrondies.</li>
-        <li>Les nouveaux obus apparaissent au bout du canon (arrondi). Si le canon traverse un obstacle, l'obus explose contre celui-ci. Un obus qui apparaît dans un autre tank en vie le touche immédiatement.</li>
+        <li>Les nouveaux obus apparaissent au bout du canon (arrondi). Si le canon traverse un obstacle, l'obus explose contre celui-ci. Si le bout du canon est hors de l'arène, l'obus explose contre le bord. Un obus qui apparaît dans un autre tank en vie le touche immédiatement.</li>
         <li>Les dégâts des obus sont appliqués, puis les tanks hors de la zone sûre perdent <const>3</const> points de vie. Les points de vie ne descendent pas sous <const>0</const>. Les cooldowns diminuent.</li>
       </ol>
       Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>

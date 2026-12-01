@@ -83,7 +83,8 @@ while True:
         if kind == 'TANK':
             t = dict(id=eid, x=x, y=y, angle=a, turret=ta, health=hp, cooldown=cd)
             if owner == 1:
-                mine.append(t)
+                if hp > 0:
+                    mine.append(t)
             elif hp > 0:
                 seen[eid] = t
             else:

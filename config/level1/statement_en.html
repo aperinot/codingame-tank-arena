@@ -27,8 +27,8 @@
       <ul>
         <li>A tank is a circle of radius <const>30</const> with <const>100</const> health points. Health never goes below <const>0</const>: a tank is <b>destroyed</b> as soon as its health reaches <const>0</const>. Its wreck stays on the map but no longer blocks anything.</li>
         <li>Its <b>body</b> and its <b>turret</b> rotate independently.</li>
-        <li><action>MOVE</action> <var>x</var> <var>y</var>: the body turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives forward at up to <const>20</const> units per turn. The more the body is misaligned with the target, the slower it goes (speed is multiplied by the cosine of the remaining angle, and is <const>0</const> beyond 90°).</li>
-        <li><action>BACK</action> <var>x</var> <var>y</var>: reverse gear. The <b>rear</b> of the tank turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives backwards at up to <const>12</const> units per turn (same cosine rule).</li>
+        <li><action>MOVE</action> <var>x</var> <var>y</var>: the body turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives forward at up to <const>20</const> units per turn, never past the target. The more the body is misaligned with the target, the slower it goes (speed is multiplied by the cosine of the remaining angle, and is <const>0</const> beyond 90°).</li>
+        <li><action>BACK</action> <var>x</var> <var>y</var>: reverse gear. The <b>rear</b> of the tank turns towards (<var>x</var>, <var>y</var>) by at most <const>10</const>° per turn, then the tank drives backwards at up to <const>12</const> units per turn, never past the target (same cosine rule).</li>
         <li><action>AIM</action> <var>x</var> <var>y</var>: the turret turns towards (<var>x</var>, <var>y</var>) by at most <const>15</const>° per turn.</li>
         <li>Tanks cannot leave the arena: a tank drives until it touches what blocks it, then slides along it. Two tanks that would overlap stop when they touch (see Expert Rules).</li>
       </ul>
@@ -46,7 +46,7 @@
 
       <strong>Actions</strong><br>
       Each turn, output <b>one line per tank you started with</b>, in increasing <var>entityId</var> order.
-      Each line contains one or several commands separated by <const>;</const>, for example <action>MOVE 800 450;AIM 1200 300;FIRE</action>.
+      Each line contains one or several commands separated by <const>;</const>, for example <action>MOVE 800 450;AIM 1200 300;FIRE</action>. Numbers may be given with decimals: they are rounded to the nearest integer.
       <ul>
         <li><action>MOVE</action> <var>x</var> <var>y</var>, <action>BACK</action> <var>x</var> <var>y</var>, <action>AIM</action> <var>x</var> <var>y</var> and <action>FIRE</action>: as described above.</li>
         <li>Expert commands, for exact control:
@@ -56,7 +56,7 @@
             <li>Positive angles turn clockwise.</li>
           </ul>
         </li>
-        <li><action>MSG</action> <var>text</var>: displays a short message above your tank.</li>
+        <li><action>MSG</action> <var>text</var>: displays a short message above your tank (at most <const>24</const> characters, without <const>;</const>).</li>
         <li><action>WAIT</action>: does nothing.</li>
       </ul>
       Within one line:
@@ -99,7 +99,7 @@
         <li>Two tanks closer than <const>60</const> are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with <action>WAIT</action>) stays where it is.</li>
         
         <li>Existing shells move. A shell stops at the first thing its path crosses: the enemy tank's circle (hit) or the edge of the arena. Shell positions are rounded.</li>
-        <li>New shells are created at the end of the barrel (rounded). A new shell that spawns inside the enemy tank hits it immediately.</li>
+        <li>New shells are created at the end of the barrel (rounded). If the end of the barrel is outside the arena, the shell explodes against the edge. A new shell that spawns inside the enemy tank hits it immediately.</li>
         <li>Shell damage is applied. Health is clamped to <const>0</const>. Cooldowns decrease.</li>
       </ol>
       Rotation steps are rounded to the nearest integer number of degrees.<br><br>

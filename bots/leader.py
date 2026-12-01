@@ -16,7 +16,7 @@ while True:
             continue
         t = tuple(map(int, (p[3], p[4], p[5], p[6], p[7], p[8])))
         if p[2] == '1':
-            if me is None: me = t
+            if me is None and t[4] > 0: me = t
         elif t[4] > 0: enemy = t
     mx, my = me[0], me[1]
     cmd = []

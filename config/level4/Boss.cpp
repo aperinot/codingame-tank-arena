@@ -204,6 +204,7 @@ int main(int argc, char** argv) {
                 int bx = (int)jround(after[i][1] + MUZZLE * cosd(tur)), by = (int)jround(after[i][2] + MUZZLE * sind(tur));
                 bool blocked = false;
                 for (auto& r : OBS) if (segRect(after[i][1], after[i][2], bx, by, r) >= 0) blocked = true;
+                if (bx < 0 || bx > W || by < 0 || by > H) blocked = true;  // muzzle outside the arena
                 bool found = false;
                 for (auto& [id, a] : bafter) if (a[1] == bx && a[2] == by && a[3] == tur) found = true;
                 bool inEnemy = false;
@@ -446,7 +447,7 @@ int main() {
             cin >> id >> type >> owner >> x >> y >> a >> ta >> hp >> cd;
             if (type == "TANK") {
                 Tank t{id, owner, x, y, a, ta, hp, cd};
-                if (owner == 1) mine.push_back(t); else if (hp > 0) seen[id] = t; else deadEnemies.insert(id);
+                if (owner == 1) { if (hp > 0) mine.push_back(t); } else if (hp > 0) seen[id] = t; else deadEnemies.insert(id);
             } else if (type == "SHELL") {
                 if (owner == 0) ctx.enemyBullets.push_back(Bullet{id, 0, x, y, a});
                 else { ownBullets.push_back(Bullet{id, 1, x, y, a}); if (hp >= 0) shooterOf[id] = hp; }  // health = shooter id

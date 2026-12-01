@@ -28,6 +28,10 @@ public class Simulate {
                 boolean p0 = line.contains("$0");
                 if (p0 != swap) ffA++; else ffB++;
             }
+            int destroyed = 0;
+            for (String sm : res.summaries) if (sm != null) for (String line : sm.split("\n")) { if (line.contains("is destroyed")) destroyed++; if (line.contains("invalid action") || line.contains("timeout")) System.out.println("SUMMARY game " + i + ": " + line); }
+            if (destroyed > 4) System.out.println("BUG game " + i + ": " + destroyed + " 'destroyed' messages");
+            for (var e : res.errors.entrySet()) for (String s : e.getValue()) if (s != null && s.contains("ANOMALY")) { System.out.println("ANOMALY agent " + e.getKey() + ": " + s.trim().split("\n")[0]); break; }
             if (res.failCause != null) System.out.println("FAIL " + res.failCause);
             for (var e : res.errors.entrySet()) for (String s : e.getValue()) if (s != null && !s.isEmpty()) { System.out.println("ERR " + e.getKey() + ": " + s); break; }
             System.out.println("game " + i + " A=" + sa + " B=" + sb);
