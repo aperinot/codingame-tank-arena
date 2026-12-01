@@ -137,7 +137,7 @@ public class Viewer {
         }
         zoneShade.setRadius(r + ZONE_SHADE_WIDTH / 2);
         zoneBorder.setRadius(r);
-        int before = Constants.ZONE_SHRINK_START - game.turn;
+        int before = Constants.ZONE_SHRINK_START + 1 - game.turn; // same countdown as the input: the radius first changes on turn 121
         if (before > 0 && before <= 20) zoneText.setText("ZONE IN " + before);
         else if (before <= 0 && r > Constants.ZONE_END_RADIUS) zoneText.setText("ZONE SHRINKING");
         else if (before <= 0) zoneText.setText("FINAL ZONE");

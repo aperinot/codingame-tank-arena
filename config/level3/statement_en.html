@@ -137,13 +137,13 @@
       <ol>
         <li>Turrets rotate.</li>
         <li>Bodies rotate, then tanks move (backwards for <action>BACK</action> and negative <action>DRIVE</action> speeds), one unit at a time along their direction (positions rounded to the nearest integer). A tank stops at its last position that is inside [<const>30</const>, <const>1570</const>] × [<const>30</const>, <const>870</const>] and at least <const>30</const> units away from every obstacle. The rest of its movement is then used to slide: first its horizontal part, or if that does not move the tank at all, its vertical part (with the same unit-by-unit rule).</li>
-        <li>Two tanks closer than <const>60</const> are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with <action>WAIT</action>) stays where it is.</li>
+        <li>Two tanks closer than <const>60</const> are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with <action>WAIT</action>) stays where it is. When a tank overlaps several tanks, all pairs are resolved at the same time and the tank takes the largest pull-back; this is repeated until no tanks overlap.</li>
         <li>Tanks collect repair kits.</li>
         <li>Existing shells move. A shell stops at the first thing its path crosses: the circle of an alive tank other than its shooter (hit), an obstacle or the edge of the arena. Shell positions are rounded.</li>
         <li>New shells are created at the end of the barrel (rounded). If the barrel crosses an obstacle, the shell explodes against it. If the end of the barrel is outside the arena, the shell explodes against the edge. A new shell that spawns inside another alive tank hits it immediately.</li>
         <li>Shell damage is applied, then tanks outside the safe zone lose <const>3</const> health. Health is clamped to <const>0</const>. Cooldowns decrease.</li>
       </ol>
-      Rotation steps are rounded to the nearest integer number of degrees.<br><br>
+      Positions are rounded to the nearest integer, and exact halves to the nearest even integer (Java <code>Math.rint</code>), so that both sides of the arena are treated the same. Rotation steps are rounded to the nearest integer number of degrees.<br><br>
       The source code of the referee is available on <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (the rules are in <code>Game.java</code>).
     </div>
   </div>

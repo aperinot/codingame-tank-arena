@@ -102,7 +102,7 @@
         <li>New shells are created at the end of the barrel (rounded). If the end of the barrel is outside the arena, the shell explodes against the edge. A new shell that spawns inside the enemy tank hits it immediately.</li>
         <li>Shell damage is applied. Health is clamped to <const>0</const>. Cooldowns decrease.</li>
       </ol>
-      Rotation steps are rounded to the nearest integer number of degrees.<br><br>
+      Positions are rounded to the nearest integer, and exact halves to the nearest even integer (Java <code>Math.rint</code>), so that both sides of the arena are treated the same. Rotation steps are rounded to the nearest integer number of degrees.<br><br>
       The source code of the referee is available on <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (the rules are in <code>Game.java</code>).
     </div>
   </div>

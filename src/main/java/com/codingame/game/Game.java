@@ -3,6 +3,7 @@ package com.codingame.game;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 /** Pure game simulation, independent from the SDK. */
@@ -184,7 +185,7 @@ public class Game {
         }
         if (Constants.zone(league)) {
             entities.add("-1 ZONE -1 " + Constants.WIDTH / 2 + " " + Constants.HEIGHT / 2 + " -1 -1 " + Constants.zoneRadius(turn)
-                + " " + Math.max(0, Constants.ZONE_SHRINK_START - turn));
+                + " " + Math.max(0, Constants.ZONE_SHRINK_START + 1 - turn)); // the radius first changes on turn 121
         }
         List<String> lines = new ArrayList<>();
         lines.add(String.valueOf(entities.size()));
@@ -194,7 +195,7 @@ public class Game {
 
     private String tankLine(Tank t, int player) {
         return t.id + " TANK " + (t.owner == player ? 1 : 0) + " " + t.x + " " + t.y + " " + t.bodyAngle + " "
-            + t.turretAngle + " " + t.health + " " + t.cooldown;
+            + t.turretAngle + " " + t.health + " " + (t.isAlive() ? t.cooldown : 0);
     }
 
     // ----------------------------------------------------------------- actions
@@ -208,7 +209,7 @@ public class Game {
             String cmd = raw.trim();
             if (cmd.isEmpty()) continue;
             String[] parts = cmd.split("\\s+");
-            String kw = parts[0].toUpperCase();
+            String kw = parts[0].toUpperCase(Locale.ROOT);
             switch (kw) {
                 case "WAIT":
                     break;
@@ -258,7 +259,7 @@ public class Game {
                 v = Long.parseLong(s);
             } catch (NumberFormatException notAnInteger) {
                 double d = Double.parseDouble(s); // decimal values are accepted and rounded
-                if (Double.isNaN(d) || Double.isInfinite(d) || s.matches(".*[a-df-zA-DF-Z].*")) throw notAnInteger;
+                if (Double.isNaN(d) || s.matches(".*[a-df-zA-DF-Z].*")) throw notAnInteger;
                 v = Math.round(Math.max(-1e9, Math.min(1e9, d)));
             }
             if (v > 100000) v = 100000;
@@ -306,7 +307,7 @@ public class Game {
         for (int k = 1; k <= steps + 1; k++) {
             double s = Math.min(k, dist);
             if (s <= done) break;
-            int nx = (int) Math.round(sx + ux * s), ny = (int) Math.round(sy + uy * s);
+            int nx = (int) Math.rint(sx + ux * s), ny = (int) Math.rint(sy + uy * s);
             if (!isFree(nx, ny)) break;
             t.x = nx;
             t.y = ny;
@@ -369,28 +370,43 @@ public class Game {
         }
 
         // 3. Tank collisions: overlapping tanks are pulled back along their movement until they just touch
+        // All overlapping pairs are resolved at the same time (each tank uses the strongest pull-back among its pairs),
+        // so the result does not depend on the order of the tanks: both players are treated the same.
         for (int iter = 0; iter < 10; iter++) {
             boolean any = false;
-            for (int i = 0; i < alive.size(); i++) {
-                for (int j = i + 1; j < alive.size(); j++) {
+            int n = alive.size();
+            int[] pull = new int[n];
+            java.util.Arrays.fill(pull, 20); // 20 = keep the current position
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
                     Tank a = alive.get(i), b = alive.get(j);
                     if (Geo.dist(a.x, a.y, b.x, b.y) >= 2 * Constants.TANK_RADIUS) continue;
                     any = true;
-                    int ax = a.x, ay = a.y, bx = b.x, by = b.y;
-                    for (int k = 19; k >= 0; k--) {
-                        double f = k / 20.0;
-                        int pax = (int) Math.round(a.prevX + (ax - a.prevX) * f), pay = (int) Math.round(a.prevY + (ay - a.prevY) * f);
-                        int pbx = (int) Math.round(b.prevX + (bx - b.prevX) * f), pby = (int) Math.round(b.prevY + (by - b.prevY) * f);
-                        if (k == 0 || (Geo.dist(pax, pay, pbx, pby) >= 2 * Constants.TANK_RADIUS && isFree(pax, pay) && isFree(pbx, pby))) {
-                            a.x = pax; a.y = pay; b.x = pbx; b.y = pby;
+                    int kk = 0;
+                    for (int k = 19; k > 0; k--) {
+                        if (Geo.dist(lerp(a.prevX, a.x, k), lerp(a.prevY, a.y, k), lerp(b.prevX, b.x, k), lerp(b.prevY, b.y, k)) >= 2 * Constants.TANK_RADIUS
+                            && isFree(lerp(a.prevX, a.x, k), lerp(a.prevY, a.y, k)) && isFree(lerp(b.prevX, b.x, k), lerp(b.prevY, b.y, k))) {
+                            kk = k;
                             break;
                         }
                     }
+                    pull[i] = Math.min(pull[i], kk);
+                    pull[j] = Math.min(pull[j], kk);
                     a.blocked = true;
                     b.blocked = true;
                 }
             }
             if (!any) break;
+            int[] nx = new int[n], ny = new int[n];
+            for (int i = 0; i < n; i++) {
+                Tank t = alive.get(i);
+                nx[i] = lerp(t.prevX, t.x, pull[i]);
+                ny[i] = lerp(t.prevY, t.y, pull[i]);
+            }
+            for (int i = 0; i < n; i++) {
+                alive.get(i).x = nx[i];
+                alive.get(i).y = ny[i];
+            }
             if (iter == 9) {
                 // pathological chain of collisions: overlapping tanks go back to their previous position
                 for (Tank a : alive) for (Tank b : alive) {
@@ -439,16 +455,16 @@ public class Game {
             } else if (obsT <= 1) {
                 stopBullet(b, obsT, b.x + (ex - b.x) * obsT, b.y + (ey - b.y) * obsT, false);
             } else {
-                b.x = (int) Math.round(ex);
-                b.y = (int) Math.round(ey);
+                b.x = (int) Math.rint(ex);
+                b.y = (int) Math.rint(ey);
             }
         }
 
         // 6. New bullets
         for (Tank t : alive) {
             if (t.fire && t.cooldown == 0) {
-                int bx = (int) Math.round(t.x + Constants.MUZZLE_LENGTH * Geo.cosDeg(t.turretAngle));
-                int by = (int) Math.round(t.y + Constants.MUZZLE_LENGTH * Geo.sinDeg(t.turretAngle));
+                int bx = (int) Math.rint(t.x + Constants.MUZZLE_LENGTH * Geo.cosDeg(t.turretAngle));
+                int by = (int) Math.rint(t.y + Constants.MUZZLE_LENGTH * Geo.sinDeg(t.turretAngle));
                 Bullet b = new Bullet(nextEntityId++, t.owner, t.id, bx, by, t.turretAngle);
                 b.spawnedThisTurn = true;
                 b.prevX = t.x;
@@ -533,6 +549,11 @@ public class Game {
     private static double minPos(double cur, double v) {
         v = Math.max(0, Math.min(1, v));
         return cur < 0 ? v : Math.min(cur, v);
+    }
+
+    /** Point at k/20 of the way from p (previous position) to c (current position), rounded. */
+    private static int lerp(int p, int c, int k) {
+        return (int) Math.rint(p + (c - p) * (k / 20.0));
     }
 
     private static int clamp(int v, int lo, int hi) {

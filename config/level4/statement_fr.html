@@ -137,13 +137,13 @@
       <ol>
         <li>Les tourelles tournent.</li>
         <li>Les châssis tournent, puis les tanks avancent (ou reculent pour <action>BACK</action> et une vitesse <action>DRIVE</action> négative), unité par unité dans leur direction (positions arrondies à l'entier le plus proche). Un tank s'arrête à sa dernière position située dans [<const>30</const>, <const>1570</const>] × [<const>30</const>, <const>870</const>] et à au moins <const>30</const> unités de tout obstacle. Le reste de son déplacement sert à glisser : d'abord sa partie horizontale, ou si elle ne fait pas bouger le tank, sa partie verticale (même règle unité par unité).</li>
-        <li>Deux tanks à moins de <const>60</const> l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec <action>WAIT</action>) reste où il est.</li>
+        <li>Deux tanks à moins de <const>60</const> l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec <action>WAIT</action>) reste où il est. Si un tank en chevauche plusieurs, toutes les paires sont traitées en même temps et le tank prend le plus grand recul ; on recommence tant que des tanks se chevauchent.</li>
         <li>Les tanks ramassent les kits de réparation.</li>
         <li>Les obus existants avancent. Un obus s'arrête sur le premier élément que sa trajectoire traverse : le cercle d'un tank en vie autre que son tireur (touché), un obstacle ou le bord de l'arène. Les positions des obus sont arrondies.</li>
         <li>Les nouveaux obus apparaissent au bout du canon (arrondi). Si le canon traverse un obstacle, l'obus explose contre celui-ci. Si le bout du canon est hors de l'arène, l'obus explose contre le bord. Un obus qui apparaît dans un autre tank en vie le touche immédiatement.</li>
         <li>Les dégâts des obus sont appliqués, puis les tanks hors de la zone sûre perdent <const>3</const> points de vie. Les points de vie ne descendent pas sous <const>0</const>. Les cooldowns diminuent.</li>
       </ol>
-      Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>
+      Les positions sont arrondies à l'entier le plus proche, et les demis exacts à l'entier pair le plus proche (<code>Math.rint</code> en Java), pour que les deux côtés de l'arène soient traités à l'identique. Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>
       Le code source du referee est disponible sur <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (les règles sont dans <code>Game.java</code>).
     </div>
   </div>

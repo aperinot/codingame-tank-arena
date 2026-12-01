@@ -193,13 +193,13 @@ expert=f'''<div class="statement-expert-rules-content">
       <ol>
         <li>Turrets rotate.</li>
         <li>Bodies rotate, then tanks move (backwards for {A('BACK')} and negative {A('DRIVE')} speeds), one unit at a time along their direction (positions rounded to the nearest integer). A tank stops at its last position that is inside [{C(30)}, {C(1570)}] × [{C(30)}, {C(870)}][[L3+]] and at least {C(30)} units away from every obstacle[[/L3+]]. The rest of its movement is then used to slide: first its horizontal part, or if that does not move the tank at all, its vertical part (with the same unit-by-unit rule).</li>
-        <li>Two tanks closer than {C(60)} are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with {A('WAIT')}) stays where it is.</li>
+        <li>Two tanks closer than {C(60)} are both moved back along their movement of this turn, by steps of 5%, until they no longer overlap. Only the movement of this turn is undone: a tank that did not move (for example with {A('WAIT')}) stays where it is.[[L4+]] When a tank overlaps several tanks, all pairs are resolved at the same time and the tank takes the largest pull-back; this is repeated until no tanks overlap.[[/L4+]]</li>
         [[L4+]]<li>Tanks collect repair kits.</li>[[/L4+]]
         <li>Existing shells move. A shell stops at the first thing its path crosses: [[L-3]]the enemy tank's circle[[/L-3]][[L4+]]the circle of an alive tank other than its shooter[[/L4+]] (hit)[[L3+]], an obstacle[[/L3+]] or the edge of the arena. Shell positions are rounded.</li>
         <li>New shells are created at the end of the barrel (rounded).[[L3+]] If the barrel crosses an obstacle, the shell explodes against it.[[/L3+]] If the end of the barrel is outside the arena, the shell explodes against the edge. A new shell that spawns inside [[L-3]]the enemy tank[[/L-3]][[L4+]]another alive tank[[/L4+]] hits it immediately.</li>
         <li>Shell damage is applied[[L3+]], then tanks outside the safe zone lose {C(3)} health[[/L3+]]. Health is clamped to {C(0)}. Cooldowns decrease.</li>
       </ol>
-      Rotation steps are rounded to the nearest integer number of degrees.<br><br>
+      Positions are rounded to the nearest integer, and exact halves to the nearest even integer (Java <code>Math.rint</code>), so that both sides of the arena are treated the same. Rotation steps are rounded to the nearest integer number of degrees.<br><br>
       The source code of the referee is available on <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (the rules are in <code>Game.java</code>).
     </div>''',
 proto_title='Game Protocol',
@@ -374,13 +374,13 @@ expert=f'''<div class="statement-expert-rules-content">
       <ol>
         <li>Les tourelles tournent.</li>
         <li>Les châssis tournent, puis les tanks avancent (ou reculent pour {A('BACK')} et une vitesse {A('DRIVE')} négative), unité par unité dans leur direction (positions arrondies à l'entier le plus proche). Un tank s'arrête à sa dernière position située dans [{C(30)}, {C(1570)}] × [{C(30)}, {C(870)}][[L3+]] et à au moins {C(30)} unités de tout obstacle[[/L3+]]. Le reste de son déplacement sert à glisser : d'abord sa partie horizontale, ou si elle ne fait pas bouger le tank, sa partie verticale (même règle unité par unité).</li>
-        <li>Deux tanks à moins de {C(60)} l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec {A('WAIT')}) reste où il est.</li>
+        <li>Deux tanks à moins de {C(60)} l'un de l'autre reculent tous les deux le long de leur déplacement du tour, par pas de 5 %, jusqu'à ne plus se chevaucher. Seul le déplacement de ce tour est annulé : un tank qui n'a pas bougé (par exemple avec {A('WAIT')}) reste où il est.[[L4+]] Si un tank en chevauche plusieurs, toutes les paires sont traitées en même temps et le tank prend le plus grand recul ; on recommence tant que des tanks se chevauchent.[[/L4+]]</li>
         [[L4+]]<li>Les tanks ramassent les kits de réparation.</li>[[/L4+]]
         <li>Les obus existants avancent. Un obus s'arrête sur le premier élément que sa trajectoire traverse : [[L-3]]le cercle du tank ennemi[[/L-3]][[L4+]]le cercle d'un tank en vie autre que son tireur[[/L4+]] (touché)[[L3+]], un obstacle[[/L3+]] ou le bord de l'arène. Les positions des obus sont arrondies.</li>
         <li>Les nouveaux obus apparaissent au bout du canon (arrondi).[[L3+]] Si le canon traverse un obstacle, l'obus explose contre celui-ci.[[/L3+]] Si le bout du canon est hors de l'arène, l'obus explose contre le bord. Un obus qui apparaît dans [[L-3]]le tank ennemi[[/L-3]][[L4+]]un autre tank en vie[[/L4+]] le touche immédiatement.</li>
         <li>Les dégâts des obus sont appliqués[[L3+]], puis les tanks hors de la zone sûre perdent {C(3)} points de vie[[/L3+]]. Les points de vie ne descendent pas sous {C(0)}. Les cooldowns diminuent.</li>
       </ol>
-      Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>
+      Les positions sont arrondies à l'entier le plus proche, et les demis exacts à l'entier pair le plus proche (<code>Math.rint</code> en Java), pour que les deux côtés de l'arène soient traités à l'identique. Les pas de rotation sont arrondis au degré entier le plus proche.<br><br>
       Le code source du referee est disponible sur <a href="https://github.com/aperinot/codingame-tank-arena" target="_blank" rel="noopener">GitHub</a> (les règles sont dans <code>Game.java</code>).
     </div>''',
 proto_title='Protocole de jeu',

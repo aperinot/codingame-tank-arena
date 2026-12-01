@@ -55,6 +55,8 @@ Other tools (same classpath):
   long `MSG`) and checks its inputs; run it with `Simulate` to test the referee's robustness.
 - `Debug <league> <botA> <botB> <seed> <turns>`: prints the inputs and outputs of each turn.
 - `MapCheck`, `VisionCheck`, `CollisionCheck`, `CommandCheck`, `RadarCheck`: rule and geometry checks.
+- `StressCheck`: 3000 games of tanks rushing into each other (no overlap, no invalid position) and 2000 games
+  of mirrored orders, checking that both players are treated exactly the same.
 - `SimDump` + `gold/simtest`: checks that the C++ copy of the engine matches the Java engine exactly
   (`g++ -O2 -std=c++17 -DSIMTEST -o gold/simtest gold/gold.cpp`).
 

@@ -20,6 +20,7 @@ const double D2R = 0.017453292519943295, R2D = 57.29577951308232;
 
 // ------------------------------------------------------------- engine helpers
 static inline long jround(double x) { return (long)floor(x + 0.5); }  // Java Math.round
+static inline long jrint(double x) { return (long)nearbyint(x); }    // Java Math.rint (half to even)
 static inline double norm180(double a) {
     double r = fmod(a, 360.0);
     if (r <= -180) r += 360;
@@ -86,7 +87,7 @@ static double advance(int& x, int& y, double ux, double uy, double dist) {
     for (int k = 1; k <= steps + 1; k++) {
         double s = min((double)k, dist);
         if (s <= done) break;
-        int nx = (int)jround(sx + ux * s), ny = (int)jround(sy + uy * s);
+        int nx = (int)jrint(sx + ux * s), ny = (int)jrint(sy + uy * s);
         if (!isFree(nx, ny)) break;
         x = nx; y = ny; done = s;
     }
@@ -131,7 +132,7 @@ static double stepBullet(Bullet& b, double cx, double cy, bool checkTank) {
     if (wt >= 0 && wt < obsT) obsT = wt;
     if (tankT >= 0 && tankT <= obsT) { b.alive = false; return tankT; }
     if (obsT <= 1) { b.alive = false; return -1; }
-    b.x = (int)jround(ex); b.y = (int)jround(ey);
+    b.x = (int)jrint(ex); b.y = (int)jrint(ey);
     return -1;
 }
 
@@ -201,7 +202,7 @@ int main(int argc, char** argv) {
                 if (tk[i][6] == 0 || !cmd[i][3] || tk[i][7] != 0) continue;
                 int tur = norm360(tk[i][5] + clampi(cmd[i][2], -TURRET_TURN, TURRET_TURN));
                 if (tur != after[i][4]) { bulletBad++; continue; }
-                int bx = (int)jround(after[i][1] + MUZZLE * cosd(tur)), by = (int)jround(after[i][2] + MUZZLE * sind(tur));
+                int bx = (int)jrint(after[i][1] + MUZZLE * cosd(tur)), by = (int)jrint(after[i][2] + MUZZLE * sind(tur));
                 bool blocked = false;
                 for (auto& r : OBS) if (segRect(after[i][1], after[i][2], bx, by, r) >= 0) blocked = true;
                 if (bx < 0 || bx > W || by < 0 || by > H) blocked = true;  // muzzle outside the arena
@@ -370,7 +371,7 @@ static pair<double, double> matePos(const vector<pair<double, double>>& tr, int 
 /** Does a shell fired now with turret angle 'ang' hit the predicted target before any teammate?
  *  Returns hit turn or -1 (friendly fire: a teammate in the way makes the shot unsafe). */
 int shotHits(const Tank& me, int ang, double ex, double ey, double vx, double vy, const MateTrajs& mates) {
-    int bx = (int)jround(me.x + MUZZLE * cosd(ang)), by = (int)jround(me.y + MUZZLE * sind(ang));
+    int bx = (int)jrint(me.x + MUZZLE * cosd(ang)), by = (int)jrint(me.y + MUZZLE * sind(ang));
     for (auto& r : OBS) if (segRect(me.x, me.y, bx, by, r) >= 0) return -1;
     for (auto& tr : mates) { auto mp = matePos(tr, 0); if (hypot(bx - mp.first, by - mp.second) <= R + 6) return -1; }
     if (hypot(bx - (ex + vx), by - (ey + vy)) <= R) return 0;
@@ -588,7 +589,7 @@ int main() {
                 int bestD = 0, bestScore = -1; unsigned bestM = 0; Bullet bestShell{0, 1, 0, 0, 0};
                 for (int d = -TURRET_TURN; d <= TURRET_TURN; d++) {
                     int ang = norm360(me.turret + d);
-                    int bx = (int)jround(nx + MUZZLE * cosd(ang)), by = (int)jround(ny + MUZZLE * sind(ang));
+                    int bx = (int)jrint(nx + MUZZLE * cosd(ang)), by = (int)jrint(ny + MUZZLE * sind(ang));
                     bool bad = false;
                     for (auto& r : OBS) if (segRect(nx, ny, bx, by, r) >= 0) bad = true;
                     if (bad) continue;
