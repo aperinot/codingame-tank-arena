@@ -254,7 +254,7 @@ tips='''<div class="statement-story-background">
     </div>''',
 credits_title='Credits',
 credits='''<div class="statement-story-background">
-      This game is inspired by <a href="http://fightcodegame.com/" target="_blank" rel="noopener">FightCode</a>, a browser game created in 2012 in which players programmed tanks in JavaScript and watched them fight in an arena. Thanks to its creators for the original idea.
+      This game is inspired by <b>FightCode</b> (fightcodegame.com, now offline), a browser game created in 2012 in which players programmed tanks in JavaScript and watched them fight in an arena. Thanks to its creators for the original idea.
     </div>''',
 ),
 'fr': dict(
@@ -435,7 +435,7 @@ tips='''<div class="statement-story-background">
     </div>''',
 credits_title='Crédits',
 credits='''<div class="statement-story-background">
-      Ce jeu est inspiré de <a href="http://fightcodegame.com/" target="_blank" rel="noopener">FightCode</a>, un jeu de navigateur créé en 2012 dans lequel les joueurs programmaient des tanks en JavaScript et les regardaient s'affronter dans une arène. Merci à ses créateurs pour l'idée originale.
+      Ce jeu est inspiré de <b>FightCode</b> (fightcodegame.com, aujourd'hui hors ligne), un jeu de navigateur créé en 2012 dans lequel les joueurs programmaient des tanks en JavaScript et les regardaient s'affronter dans une arène. Merci à ses créateurs pour l'idée originale.
     </div>''',
 ),
 }

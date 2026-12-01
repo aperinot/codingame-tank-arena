@@ -2,7 +2,7 @@
 
 ![Tank Arena](tank-arena-cover.png)
 
-A multiplayer bot programming game for [CodinGame](https://www.codingame.com), inspired by [FightCode](http://fightcodegame.com/).
+A multiplayer bot programming game for [CodinGame](https://www.codingame.com), inspired by FightCode (fightcodegame.com, 2012, now offline).
 Program tanks that hunt each other in an arena: independent body and turret, a radar attached to the turret,
 fast shells, obstacles, repair kits and a safe zone that shrinks at the end of the game.
 
